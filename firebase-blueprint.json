@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile for passengers and staff",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["passenger", "station_staff", "rpf_officer", "station_master", "admin", "ir_official"] },
+        "points": { "type": "number" },
+        "onboardingCompleted": { "type": "boolean" },
+        "homeStation": { "type": "string" },
+        "accessibilityNeeds": { "type": "array", "items": { "type": "string" } },
+        "safetyModeActive": { "type": "boolean" },
+        "lastLocation": { "type": "object", "properties": { "lat": { "type": "number" }, "lng": { "type": "number" }, "updatedAt": { "type": "string", "format": "date-time" } } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Incident report from a passenger",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string" },
+        "type": { "type": "string" },
+        "severity": { "type": "string" },
+        "description": { "type": "string" },
+        "stationId": { "type": "string" },
+        "platformId": { "type": "string" },
+        "status": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "photoUrl": { "type": "string" },
+        "aiClassification": { "type": "object" },
+        "isWomensSafetyPriority": { "type": "boolean" },
+        "timeline": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Operational maintenance or security task",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed"] },
+        "priority": { "type": "string" },
+        "location": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "stationId": { "type": "string" },
+        "reportId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "slaMinutes": { "type": "number" }
+      }
+    },
+    "SOSAlert": {
+      "title": "SOS Alert",
+      "description": "Critical emergency alert",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "stationId": { "type": "string" },
+        "location": { "type": "object" },
+        "message": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SafetySession": {
+      "title": "Safety Session",
+      "description": "Active journey monitoring session",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "buddyCode": { "type": "string" },
+        "stationId": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" },
+        "active": { "type": "boolean" },
+        "lastLocation": { "type": "object" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["anonymous", "phone", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles and rewards" },
+    "/stations/{stationId}": { "schema": "Station", "description": "Hub master data" },
+    "/platforms/{platformId}": { "schema": "Platform", "description": "Platform telemetry" },
+    "/reports/{reportId}": { "schema": "Report", "description": "Crowdsourced incident data" },
+    "/tasks/{taskId}": { "schema": "Task", "description": "Staff operational queue" },
+    "/sos_alerts/{alertId}": { "schema": "SOSAlert", "description": "Institutional emergency feed" },
+    "/safety_sessions/{sessionId}": { "schema": "SafetySession", "description": "Live journey tracking" },
+    "/intelligence_briefs/{briefId}": { "schema": "IntelligenceBrief", "description": "AI-generated briefs" },
+    "/risk_predictions/{predictionId}": { "schema": "RiskPrediction", "description": "Composite risk scores" },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "System and user alerts" }
+  }
+}

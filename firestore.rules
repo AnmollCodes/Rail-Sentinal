@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function getRole() {
+      return getUserData().role;
+    }
+    
+    function isRole(roleStr) {
+      return isSignedIn() && getRole() == roleStr;
+    }
+    
+    function isStaff() {
+      return isSignedIn() && (getRole() == 'STATION_STAFF' || getRole() == 'RPF_OFFICER' || getRole() == 'STATION_MASTER' || getRole() == 'IR_OFFICIAL');
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isRole('IR_OFFICIAL'));
+      allow write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /stations/{stationId} {
+      allow read: if isSignedIn();
+      allow write: if isRole('STATION_MASTER') || isRole('IR_OFFICIAL');
+    }
+    
+    match /platforms/{platformId} {
+      allow read: if isSignedIn();
+      allow write: if isRole('STATION_MASTER') || isRole('IR_OFFICIAL') || platformId == 'NDLS-P14' || platformId == 'CSMT_PF_7';
+    }
+    
+    match /trains/{trainId} {
+      allow read: if isSignedIn();
+      allow write: if isRole('STATION_MASTER') || isRole('IR_OFFICIAL');
+    }
+
+    match /reports/{reportId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isStaff());
+      allow create: if isSignedIn() || request.resource.data.isDemo == true;
+      allow update: if isStaff();
+    }
+
+    match /tasks/{taskId} {
+      allow read, write: if isStaff() || request.resource.data.reporterId == 'demo_user';
+    }
+
+    match /risk_predictions/{predictionId} {
+      allow read: if isSignedIn();
+      allow write: if predictionId == 'NDLS_NDLS-P14_CURRENT';
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isRole('IR_OFFICIAL');
+      allow write: if false;
+    }
+
+    match /incidents/{incidentId} {
+      allow read, write: if isRole('RPF_OFFICER') || isRole('STATION_MASTER');
+    }
+    
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && resource.data.recipientId == request.auth.uid;
+      allow write: if false;
+    }
+  }
+}

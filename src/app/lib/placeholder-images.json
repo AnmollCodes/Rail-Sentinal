@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hub-security",
+      "description": "CCTV Hub overview",
+      "imageUrl": "https://picsum.photos/seed/rail-sec/800/600",
+      "imageHint": "security cctv"
+    },
+    {
+      "id": "crowd-monitoring",
+      "description": "Station platform crowd",
+      "imageUrl": "https://picsum.photos/seed/crowd/800/600",
+      "imageHint": "crowd station"
+    }
+  ]
+}
